@@ -12,6 +12,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
       vim.keymap.set(mode, keys, func, { buffer = event.buf, desc = 'LSP: ' .. desc })
     end
 
+    map('K', vim.lsp.buf.hover, 'Hover Documentation')
     map('grn', vim.lsp.buf.rename, '[R]e[n]ame')
     map('gra', vim.lsp.buf.code_action, '[G]oto Code [A]ction', { 'n', 'x' })
     map('grr', require('telescope.builtin').lsp_references, '[G]oto [R]eferences')
@@ -84,8 +85,8 @@ vim.diagnostic.config {
 local capabilities = require('blink.cmp').get_lsp_capabilities()
 
 local servers = {
-  clangd = {},
   gopls = {},
+  rust_analyzer = {},
   lua_ls = {
     settings = {
       Lua = {
@@ -114,4 +115,10 @@ require('mason-lspconfig').setup({
       require('lspconfig')[server_name].setup(server)
     end,
   },
+})
+
+-- clangd is installed system-wide, set it up directly outside Mason
+require('lspconfig').clangd.setup({
+  cmd = { '/usr/bin/clangd' },
+  capabilities = vim.tbl_deep_extend('force', {}, capabilities),
 })
